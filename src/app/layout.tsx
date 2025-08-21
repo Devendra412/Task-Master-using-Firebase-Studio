@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Pinball Task Master',
+  title: 'Task Master',
   description: 'A to-do list app with a pinball theme.',
 };
 

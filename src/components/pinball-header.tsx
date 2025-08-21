@@ -56,7 +56,7 @@ export default function PinballHeader({ userXp, rivalXp, xpToLevelUp }: PinballH
         style={{ textShadow: '0 0 15px hsl(var(--primary)), 0 0 25px hsl(var(--primary))' }}
         onClick={handleTitleClick}
       >
-        Pinball Task Master
+        Task Master
       </h1>
       <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-lg shadow-primary/10">
         <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-6">
