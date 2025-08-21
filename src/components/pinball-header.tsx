@@ -58,7 +58,7 @@ export default function PinballHeader({ userXp, rivalXp, xpToLevelUp }: PinballH
       >
         Task Master
       </h1>
-      <Card className="bg-card/70 backdrop-blur-sm border-border/20 shadow-lg">
+      <Card className="bg-card/50 backdrop-blur-sm border-border/20 shadow-lg">
         <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-6">
           <XPBar name="Player" icon={User} xp={userXpInLevel} level={userLevel} colorClass="text-primary" progressClass="[&>div]:bg-primary" />
           <div className="font-bold text-2xl text-muted-foreground/50">VS</div>
