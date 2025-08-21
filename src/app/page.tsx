@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, Bot } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,6 +16,9 @@ import { getMotivationalQuote } from '@/ai/flows/motivational-quotes';
 
 const XP_PER_TASK = 25;
 const XP_TO_LEVEL_UP = 100;
+const RIVAL_XP_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const RIVAL_XP_PER_INTERVAL = 10;
+
 
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -23,6 +26,9 @@ export default function Home() {
   const [rivalXp, setRivalXp] = useState(0);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [nextRivalPointTime, setNextRivalPointTime] = useState<number | null>(null);
+  const [rivalTimeLeft, setRivalTimeLeft] = useState('');
+
 
   const { toast } = useToast();
 
@@ -45,6 +51,8 @@ export default function Home() {
       const savedTasks = localStorage.getItem('pinballTasks');
       const savedUserXp = localStorage.getItem('pinballUserXp');
       const savedRivalXp = localStorage.getItem('pinballRivalXp');
+      const savedNextRivalPointTime = localStorage.getItem('pinballNextRivalPointTime');
+
 
       if (savedTasks) {
         const parsedTasks = JSON.parse(savedTasks).map((task: any) => ({
@@ -60,6 +68,11 @@ export default function Home() {
       if (savedRivalXp) {
         setRivalXp(JSON.parse(savedRivalXp));
       }
+      if (savedNextRivalPointTime) {
+        setNextRivalPointTime(JSON.parse(savedNextRivalPointTime));
+      } else {
+        setNextRivalPointTime(Date.now() + RIVAL_XP_INTERVAL_MS);
+      }
     } catch (error) {
       console.error("Failed to load from localStorage", error);
     }
@@ -71,10 +84,13 @@ export default function Home() {
       localStorage.setItem('pinballTasks', JSON.stringify(tasks));
       localStorage.setItem('pinballUserXp', JSON.stringify(userXp));
       localStorage.setItem('pinballRivalXp', JSON.stringify(rivalXp));
+      if (nextRivalPointTime) {
+        localStorage.setItem('pinballNextRivalPointTime', JSON.stringify(nextRivalPointTime));
+      }
     } catch (error) {
       console.error("Failed to save to localStorage", error);
     }
-  }, [tasks, userXp, rivalXp]);
+  }, [tasks, userXp, rivalXp, nextRivalPointTime]);
   
   const handleFailTask = useCallback((taskId: string) => {
     setTasks(prevTasks =>
@@ -100,6 +116,27 @@ export default function Home() {
 
     return () => clearInterval(interval);
   }, [tasks, handleFailTask]);
+
+  // Rival AI passive point gain timer
+  useEffect(() => {
+    const rivalTimer = setInterval(() => {
+      if (!nextRivalPointTime) return;
+      const now = Date.now();
+      if (now >= nextRivalPointTime) {
+        const newRivalXp = rivalXp + RIVAL_XP_PER_INTERVAL;
+        setRivalXp(newRivalXp);
+        setNextRivalPointTime(now + RIVAL_XP_INTERVAL_MS);
+        showMotivationalQuote(false, newRivalXp);
+      } else {
+        const timeLeftMs = nextRivalPointTime - now;
+        const minutes = Math.floor(timeLeftMs / 60000);
+        const seconds = Math.floor((timeLeftMs % 60000) / 1000);
+        setRivalTimeLeft(`${minutes}m ${seconds.toString().padStart(2, '0')}s`);
+      }
+    }, 1000);
+
+    return () => clearInterval(rivalTimer);
+  }, [nextRivalPointTime, rivalXp, showMotivationalQuote]);
 
   const handleOpenDialog = (task: Task | null = null) => {
     setEditingTask(task);
@@ -199,6 +236,20 @@ export default function Home() {
 
         </main>
       </div>
+
+       <footer className="w-full max-w-4xl mx-auto mt-12">
+        <Card className="bg-card/50 backdrop-blur-sm border-destructive/20 shadow-lg shadow-destructive/10">
+          <CardContent className="p-3 flex items-center justify-center gap-4">
+            <Bot className="w-6 h-6 text-destructive animate-pulse" />
+            <p className="text-sm font-medium text-destructive-foreground">
+              Rival AI gains <span className="font-bold">{RIVAL_XP_PER_INTERVAL} XP</span> in:
+            </p>
+            <p className="text-sm font-mono font-bold text-destructive-foreground bg-destructive/30 px-2 py-1 rounded-md">
+              {rivalTimeLeft}
+            </p>
+          </CardContent>
+        </Card>
+      </footer>
 
       <TaskDialog
         isOpen={isDialogOpen}
