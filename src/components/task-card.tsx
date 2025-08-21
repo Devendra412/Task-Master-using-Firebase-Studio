@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { formatDistanceToNowStrict, isPast } from 'date-fns';
-import { CheckCircle, Trash2, Pencil, Clock, Calendar, Check, X } from 'lucide-react';
+import { CheckCircle, Trash2, Pencil, Clock, Calendar, Check, X, Hourglass } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -34,6 +34,23 @@ const Countdown = ({ to }: { to: Date }) => {
   }, [to]);
 
   return <span className={cn("font-mono", isPast(to) && "text-destructive")}>{timeLeft}</span>;
+};
+
+const TimeElapsed = ({ from }: { from: Date }) => {
+    const [elapsed, setElapsed] = useState('');
+  
+    useEffect(() => {
+      const updateElapsed = () => {
+        setElapsed(formatDistanceToNowStrict(from));
+      };
+  
+      updateElapsed();
+      const interval = setInterval(updateElapsed, 1000); 
+  
+      return () => clearInterval(interval);
+    }, [from]);
+  
+    return <span className="font-mono">{elapsed}</span>;
 };
 
 
@@ -105,14 +122,21 @@ export default function TaskCard({ task, onComplete, onDelete, onEdit }: TaskCar
               </div>
           </div>
         </CardContent>
-        <CardFooter className="bg-muted/30 px-6 py-3 flex items-center justify-between">
-           <div className="text-sm text-muted-foreground">
+        <CardFooter className="bg-muted/30 px-6 py-3 flex items-center justify-between flex-wrap gap-2">
+           <div className="text-sm text-muted-foreground flex items-center gap-4">
               {isPending ? (
-                <div className="flex items-center gap-2">
+                <>
+                <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-primary animate-pulse" />
                   <span className="font-medium">Deadline:</span>
                   <Countdown to={new Date(task.deadline)} />
                 </div>
+                <div className="flex items-center gap-1.5">
+                  <Hourglass className="w-4 h-4" />
+                  <span className="font-medium">Time Elapsed:</span>
+                  <TimeElapsed from={new Date(task.createdAt)} />
+                </div>
+                </>
               ) : (
                 <div className="flex items-center gap-2 font-medium">
                   <StatusIcon status={task.status} />
