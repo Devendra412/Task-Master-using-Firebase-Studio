@@ -1,8 +1,9 @@
 "use client";
-
+import { useState } from 'react';
 import { User, Bot } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from "@/hooks/use-toast"
 
 interface PinballHeaderProps {
   userXp: number;
@@ -27,6 +28,21 @@ const XPBar = ({ name, icon: Icon, xp, level, colorClass }: { name: string, icon
 );
 
 export default function PinballHeader({ userXp, rivalXp, xpToLevelUp }: PinballHeaderProps) {
+  const { toast } = useToast();
+  const [clickCount, setClickCount] = useState(0);
+
+  const handleTitleClick = () => {
+    const newClickCount = clickCount + 1;
+    setClickCount(newClickCount);
+    if (newClickCount === 5) {
+      toast({
+        title: "MULTI-BALL!!!",
+        description: "You've unlocked an achievement! (Just kidding... or are we?)",
+      });
+      setClickCount(0); // Reset after triggering
+    }
+  };
+
   const userLevel = Math.floor(userXp / xpToLevelUp);
   const userXpInLevel = userXp % xpToLevelUp;
 
@@ -35,7 +51,11 @@ export default function PinballHeader({ userXp, rivalXp, xpToLevelUp }: PinballH
 
   return (
     <header className="text-center mb-8">
-      <h1 className="text-5xl font-bold tracking-tighter text-primary-foreground mb-6" style={{ textShadow: '0 0 15px hsl(var(--primary)), 0 0 25px hsl(var(--primary))' }}>
+      <h1 
+        className="text-5xl font-bold tracking-tighter text-primary-foreground mb-6 cursor-pointer" 
+        style={{ textShadow: '0 0 15px hsl(var(--primary)), 0 0 25px hsl(var(--primary))' }}
+        onClick={handleTitleClick}
+      >
         Pinball Task Master
       </h1>
       <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-lg shadow-primary/10">
