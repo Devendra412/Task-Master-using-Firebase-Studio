@@ -58,7 +58,7 @@ export default function TaskCard({ task, onComplete, onDelete, onEdit }: TaskCar
   const isPending = task.status === 'pending';
   
   const cardStatusStyles = {
-    pending: 'border-primary/50 hover:border-primary',
+    pending: 'border-primary hover:border-primary/80',
     completed: 'border-green-500/50',
     failed: 'border-destructive/50',
   };

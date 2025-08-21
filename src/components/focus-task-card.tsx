@@ -32,7 +32,9 @@ const TimeElapsed = ({ from, isRunning }: { from: Date, isRunning: boolean }) =>
         updateElapsed();
         interval = setInterval(updateElapsed, 1000); 
       } else {
-        setElapsed(formatDistanceToNowStrict(from, new Date()));
+        // Calculate final elapsed time
+        const finalElapsed = formatDistanceToNowStrict(new Date(), {unit: 'minute'});
+        setElapsed(`Completed in about ${finalElapsed}`);
       }
   
       return () => {
@@ -48,7 +50,7 @@ export default function FocusTaskCard({ task, onComplete, onDelete }: FocusTaskC
   const isInProgress = task.status === 'inprogress';
   
   const cardStatusStyles = {
-    inprogress: 'border-accent/50 hover:border-accent',
+    inprogress: 'border-accent hover:border-accent/80',
     completed: 'border-green-500/50',
   };
 

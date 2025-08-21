@@ -15,7 +15,7 @@ const XPBar = ({ name, icon: Icon, xp, level, colorClass }: { name: string, icon
   <div className="flex-1">
     <div className="flex justify-between items-center mb-1.5 px-1">
       <div className="flex items-center gap-2">
-        <Icon className={`w-5 h-5 ${colorClass}`} style={{ filter: `drop-shadow(0 0 4px currentColor)` }} />
+        <Icon className={`w-5 h-5 ${colorClass}`} />
         <span className="font-semibold text-sm text-foreground">{name}</span>
       </div>
       <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded-md text-muted-foreground">LVL {level}</span>
@@ -52,13 +52,12 @@ export default function PinballHeader({ userXp, rivalXp, xpToLevelUp }: PinballH
   return (
     <header className="text-center mb-8">
       <h1 
-        className="text-5xl font-bold tracking-tighter text-primary-foreground mb-6 cursor-pointer" 
-        style={{ textShadow: '0 0 15px hsl(var(--primary)), 0 0 25px hsl(var(--primary))' }}
+        className="text-5xl font-bold tracking-tight text-foreground/90 mb-6 cursor-pointer"
         onClick={handleTitleClick}
       >
         Task Master
       </h1>
-      <Card className="bg-card/50 backdrop-blur-sm border-primary/20 shadow-lg shadow-primary/10">
+      <Card className="bg-card/50 backdrop-blur-sm border-border/20 shadow-lg">
         <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-6">
           <XPBar name="Player" icon={User} xp={userXpInLevel} level={userLevel} colorClass="text-primary" />
           <div className="font-bold text-2xl text-muted-foreground/50">VS</div>

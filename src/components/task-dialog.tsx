@@ -106,9 +106,9 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit, ty
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="sm:max-w-[425px] bg-card border-primary/20">
+      <DialogContent className="sm:max-w-[425px] bg-card border-border/20">
         <DialogHeader>
-          <DialogTitle className="text-primary drop-shadow-[0_0_4px_hsl(var(--primary))]">
+          <DialogTitle>
             {taskToEdit 
                 ? `Edit ${isTodo ? 'Task' : 'Focus Timer'}`
                 : `Add New ${isTodo ? 'Task' : 'Focus Timer'}`

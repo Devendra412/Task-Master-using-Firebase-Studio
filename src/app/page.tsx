@@ -205,7 +205,7 @@ export default function Home() {
         
         <main className="mt-8">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold tracking-tighter text-primary-foreground drop-shadow-[0_0_8px_hsl(var(--primary))]">
+            <h2 className="text-3xl font-bold tracking-tight">
               Active Tasks
             </h2>
             <Button onClick={() => handleOpenDialog(null, 'todo')} className="shadow-lg shadow-primary/30 transition-transform transform hover:scale-105">
@@ -227,8 +227,8 @@ export default function Home() {
               ))
             ) : (
               <Card className="bg-card/80 backdrop-blur-sm border-dashed border-2 border-muted-foreground/30 overflow-hidden">
-                <CardContent className="p-10 flex flex-col items-center justify-center text-center relative">
-                  <Image src="https://placehold.co/400x200.png" alt="Pinball Machine" data-ai-hint="pinball machine" width={400} height={200} className="absolute inset-0 w-full h-full object-cover opacity-10" />
+                <CardContent className="p-10 flex flex-col items-center justify-center text-center relative h-48">
+                  <Image src="https://placehold.co/400x200.png" alt="Pinball Machine" data-ai-hint="pinball machine" width={400} height={200} className="absolute inset-0 w-full h-full object-cover opacity-5" />
                   <div className="relative z-10">
                     <p className="text-muted-foreground font-medium text-lg">No active tasks.</p>
                     <p className="text-muted-foreground/70 mt-1">Click "New Task" to get started!</p>
@@ -240,10 +240,10 @@ export default function Home() {
           
            <div className="mt-12">
             <div className="flex justify-between items-center mb-6">
-                <h2 className="text-3xl font-bold tracking-tighter text-accent-foreground drop-shadow-[0_0_8px_hsl(var(--accent))]">
-                Focus Timers
+                <h2 className="text-3xl font-bold tracking-tight">
+                  Focus Timers
                 </h2>
-                <Button onClick={() => handleOpenDialog(null, 'focus')} variant="outline" className="shadow-lg shadow-accent/30 transition-transform transform hover:scale-105 border-accent text-accent hover:bg-accent/10">
+                <Button onClick={() => handleOpenDialog(null, 'focus')} variant="outline" className="shadow-lg shadow-accent/20 transition-transform transform hover:scale-105 border-accent text-accent hover:bg-accent/10">
                     <Zap className="mr-2 h-5 w-5" />
                     New Focus Timer
                 </Button>
@@ -260,8 +260,8 @@ export default function Home() {
                 ))
               ) : (
                 <Card className="bg-card/80 backdrop-blur-sm border-dashed border-2 border-muted-foreground/30 overflow-hidden">
-                <CardContent className="p-10 flex flex-col items-center justify-center text-center relative">
-                  <Image src="https://placehold.co/400x200.png" alt="Pinball Flipper" data-ai-hint="pinball flipper" width={400} height={200} className="absolute inset-0 w-full h-full object-cover opacity-10" />
+                <CardContent className="p-10 flex flex-col items-center justify-center text-center relative h-48">
+                  <Image src="https://placehold.co/400x200.png" alt="Pinball Flipper" data-ai-hint="pinball flipper" width={400} height={200} className="absolute inset-0 w-full h-full object-cover opacity-5" />
                   <div className="relative z-10">
                     <p className="text-muted-foreground font-medium text-lg">No active focus timers.</p>
                     <p className="text-muted-foreground/70 mt-1">Click "New Focus Timer" to start tracking your time!</p>
@@ -274,7 +274,7 @@ export default function Home() {
 
           {(completedTasks.length > 0) && (
             <div className="mt-12">
-              <h2 className="text-2xl font-bold tracking-tighter text-green-500/80 mb-6">
+              <h2 className="text-2xl font-bold tracking-tight text-green-500/80 mb-6">
                 Completed
               </h2>
               <div className="grid gap-4">
@@ -293,7 +293,7 @@ export default function Home() {
 
            {(completedFocusTasks.length > 0) && (
             <div className="mt-12">
-              <h2 className="text-2xl font-bold tracking-tighter text-green-500/80 mb-6">
+              <h2 className="text-2xl font-bold tracking-tight text-green-500/80 mb-6">
                 Completed Focus Sessions
               </h2>
               <div className="grid gap-4">
@@ -311,7 +311,7 @@ export default function Home() {
 
           {failedTasks.length > 0 && (
             <div className="mt-12">
-              <h2 className="text-2xl font-bold tracking-tighter text-destructive/80 mb-6">
+              <h2 className="text-2xl font-bold tracking-tight text-destructive/80 mb-6">
                 Failed
               </h2>
               <div className="grid gap-4">
@@ -332,7 +332,7 @@ export default function Home() {
       </div>
 
        <footer className="w-full max-w-4xl mx-auto mt-12">
-        <Card className="bg-card/50 backdrop-blur-sm border-destructive/20 shadow-lg shadow-destructive/10">
+        <Card className="bg-card/50 backdrop-blur-sm border-destructive/20 shadow-lg">
           <CardContent className="p-3 flex items-center justify-center gap-4 flex-wrap">
             <Bot className="w-6 h-6 text-destructive animate-pulse" />
             <p className="text-sm font-medium text-destructive-foreground">
