@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { CalendarIcon } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, endOfDay } from 'date-fns';
 
 import {
   Dialog,
@@ -66,7 +66,10 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
   }, [taskToEdit, form, isOpen]);
   
   const handleFormSubmit = (data: TaskFormValues) => {
-    onSubmit(data);
+    onSubmit({
+      ...data,
+      deadline: endOfDay(data.deadline),
+    });
   };
 
   return (
