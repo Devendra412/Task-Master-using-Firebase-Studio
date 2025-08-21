@@ -53,7 +53,7 @@ export default function PinballHeader({ userXp, rivalXp, xpToLevelUp }: PinballH
   return (
     <header className="text-center mb-8">
       <h1 
-        className="text-5xl font-bold tracking-tight text-foreground/90 mb-6 cursor-pointer"
+        className="text-5xl font-bold tracking-tight text-foreground/90 mb-10 cursor-pointer"
         onClick={handleTitleClick}
       >
         Task Master
