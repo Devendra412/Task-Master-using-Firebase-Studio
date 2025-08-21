@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { PlusCircle, Bot } from 'lucide-react';
+import { PlusCircle, Bot, Zap } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast"
 
 import PinballHeader from '@/components/pinball-header';
 import TaskCard from '@/components/task-card';
+import FocusTaskCard from '@/components/focus-task-card';
 import TaskDialog from '@/components/task-dialog';
 import type { Task } from '@/lib/types';
 import { getMotivationalQuote } from '@/ai/flows/motivational-quotes';
@@ -25,6 +26,7 @@ export default function Home() {
   const [userXp, setUserXp] = useState(0);
   const [rivalXp, setRivalXp] = useState(0);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogType, setDialogType] = useState<'todo' | 'focus'>('todo');
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [nextRivalPointTime, setNextRivalPointTime] = useState<number | null>(null);
   const [rivalTimeLeft, setRivalTimeLeft] = useState('');
@@ -57,7 +59,7 @@ export default function Home() {
       if (savedTasks) {
         const parsedTasks = JSON.parse(savedTasks).map((task: any) => ({
           ...task,
-          deadline: new Date(task.deadline),
+          deadline: task.deadline ? new Date(task.deadline) : undefined,
           createdAt: new Date(task.createdAt),
         }));
         setTasks(parsedTasks);
@@ -108,7 +110,7 @@ export default function Home() {
     const interval = setInterval(() => {
       const now = new Date();
       tasks.forEach(task => {
-        if (task.status === 'pending' && now > task.deadline) {
+        if (task.type === 'todo' && task.status === 'pending' && task.deadline && now > task.deadline) {
           handleFailTask(task.id);
         }
       });
@@ -146,8 +148,9 @@ export default function Home() {
     return () => clearInterval(rivalTimer);
   }, [nextRivalPointTime, rivalXp, showMotivationalQuote]);
 
-  const handleOpenDialog = (task: Task | null = null) => {
+  const handleOpenDialog = (task: Task | null = null, type: 'todo' | 'focus' = 'todo') => {
     setEditingTask(task);
+    setDialogType(type);
     setIsDialogOpen(true);
   };
 
@@ -161,7 +164,7 @@ export default function Home() {
         ...data,
         id: crypto.randomUUID(),
         createdAt: new Date(),
-        status: 'pending',
+        status: data.type === 'todo' ? 'pending' : 'inprogress',
       };
       setTasks([newTask, ...tasks]);
     }
@@ -171,7 +174,7 @@ export default function Home() {
 
   const handleCompleteTask = (taskId: string) => {
     const task = tasks.find(t => t.id === taskId);
-    if (!task || task.status !== 'pending') return;
+    if (!task || !(task.status === 'pending' || task.status === 'inprogress')) return;
 
     setTasks(tasks.map(t => t.id === taskId ? { ...t, status: 'completed' } : t));
     const newUserXp = userXp + XP_PER_TASK;
@@ -183,9 +186,16 @@ export default function Home() {
     setTasks(tasks.filter(t => t.id !== taskId));
   };
 
-  const pendingTasks = tasks.filter(t => t.status === 'pending');
-  const completedTasks = tasks.filter(t => t.status === 'completed');
-  const failedTasks = tasks.filter(t => t.status === 'failed');
+  const todoTasks = tasks.filter(t => t.type === 'todo');
+  const focusTasks = tasks.filter(t => t.type === 'focus');
+
+  const pendingTasks = todoTasks.filter(t => t.status === 'pending');
+  const completedTasks = todoTasks.filter(t => t.status === 'completed');
+  const failedTasks = todoTasks.filter(t => t.status === 'failed');
+
+  const inprogressFocusTasks = focusTasks.filter(t => t.status === 'inprogress');
+  const completedFocusTasks = focusTasks.filter(t => t.status === 'completed');
+
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col items-center p-4 sm:p-6 lg:p-8 font-sans">
@@ -197,7 +207,7 @@ export default function Home() {
             <h2 className="text-3xl font-bold tracking-tighter text-primary-foreground drop-shadow-[0_0_8px_hsl(var(--primary))]">
               Active Tasks
             </h2>
-            <Button onClick={() => handleOpenDialog()} className="shadow-lg shadow-primary/30 transition-transform transform hover:scale-105">
+            <Button onClick={() => handleOpenDialog(null, 'todo')} className="shadow-lg shadow-primary/30 transition-transform transform hover:scale-105">
               <PlusCircle className="mr-2 h-5 w-5" />
               New Task
             </Button>
@@ -211,7 +221,7 @@ export default function Home() {
                   task={task}
                   onComplete={() => handleCompleteTask(task.id)}
                   onDelete={() => handleDeleteTask(task.id)}
-                  onEdit={() => handleOpenDialog(task)}
+                  onEdit={() => handleOpenDialog(task, 'todo')}
                 />
               ))
             ) : (
@@ -224,7 +234,38 @@ export default function Home() {
             )}
           </div>
           
-          {completedTasks.length > 0 && (
+           <div className="mt-12">
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="text-3xl font-bold tracking-tighter text-accent-foreground drop-shadow-[0_0_8px_hsl(var(--accent))]">
+                Focus Timers
+                </h2>
+                <Button onClick={() => handleOpenDialog(null, 'focus')} variant="outline" className="shadow-lg shadow-accent/30 transition-transform transform hover:scale-105 border-accent text-accent hover:bg-accent/10">
+                    <Zap className="mr-2 h-5 w-5" />
+                    New Focus Timer
+                </Button>
+            </div>
+             <div className="grid gap-6">
+              {inprogressFocusTasks.length > 0 ? (
+                inprogressFocusTasks.map(task => (
+                  <FocusTaskCard 
+                    key={task.id} 
+                    task={task}
+                    onComplete={() => handleCompleteTask(task.id)}
+                    onDelete={() => handleDeleteTask(task.id)}
+                  />
+                ))
+              ) : (
+                <Card className="bg-card/80 backdrop-blur-sm border-dashed border-2 border-muted-foreground/30">
+                  <CardContent className="p-10 flex flex-col items-center justify-center text-center">
+                    <p className="text-muted-foreground font-medium text-lg">No active focus timers.</p>
+                    <p className="text-muted-foreground/70 mt-1">Click "New Focus Timer" to start tracking your time!</p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+           </div>
+
+          {(completedTasks.length > 0 || completedFocusTasks.length > 0) && (
             <div className="mt-12">
               <h2 className="text-2xl font-bold tracking-tighter text-green-500/80 mb-6">
                 Completed
@@ -237,6 +278,14 @@ export default function Home() {
                   onComplete={() => {}}
                   onDelete={() => handleDeleteTask(task.id)}
                   onEdit={() => handleOpenDialog(task)}
+                />
+              ))}
+              {completedFocusTasks.map(task => (
+                <FocusTaskCard 
+                  key={task.id} 
+                  task={task}
+                  onComplete={() => {}}
+                  onDelete={() => handleDeleteTask(task.id)}
                 />
               ))}
               </div>
@@ -284,6 +333,7 @@ export default function Home() {
         setIsOpen={setIsDialogOpen}
         onSubmit={handleTaskSubmit}
         taskToEdit={editingTask}
+        type={dialogType}
       />
     </div>
   );

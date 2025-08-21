@@ -28,19 +28,28 @@ interface TaskDialogProps {
   setIsOpen: (isOpen: boolean) => void;
   onSubmit: (data: Omit<Task, 'id' | 'createdAt' | 'status'>) => void;
   taskToEdit: Task | null;
+  type: 'todo' | 'focus';
 }
 
 const taskFormSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters long."),
-  deadlineDate: z.date({
-    required_error: "A deadline date is required.",
-  }),
-  deadlineTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Please enter a valid time in HH:mm format."),
+  deadlineDate: z.date().optional(),
+  deadlineTime: z.string().optional(),
+}).refine(data => {
+    // This custom refinement is to make sure that if one deadline field is filled, the other is too.
+    // However, we only care about this for 'todo' tasks.
+    if (data.deadlineDate) {
+        return !!data.deadlineTime;
+    }
+    return true;
+}, {
+    message: "Please enter a valid time in HH:mm format.",
+    path: ["deadlineTime"],
 });
 
 type TaskFormValues = z.infer<typeof taskFormSchema>;
 
-export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: TaskDialogProps) {
+export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit, type }: TaskDialogProps) {
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskFormSchema),
     defaultValues: {
@@ -51,44 +60,65 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
 
   useEffect(() => {
     if (taskToEdit) {
-      const deadline = new Date(taskToEdit.deadline);
+      const deadline = taskToEdit.deadline ? new Date(taskToEdit.deadline) : undefined;
       form.reset({
         title: taskToEdit.title,
         deadlineDate: deadline,
-        deadlineTime: format(deadline, "HH:mm"),
+        deadlineTime: deadline ? format(deadline, "HH:mm") : undefined,
       });
     } else {
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      tomorrow.setHours(23, 59, 59, 999);
-      form.reset({
-        title: '',
-        deadlineDate: tomorrow,
-        deadlineTime: '23:59',
-      });
+      if (type === 'todo') {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setHours(23, 59, 59, 999);
+        form.reset({
+          title: '',
+          deadlineDate: tomorrow,
+          deadlineTime: '23:59',
+        });
+      } else {
+         form.reset({
+          title: '',
+          deadlineDate: undefined,
+          deadlineTime: undefined,
+        });
+      }
     }
-  }, [taskToEdit, form, isOpen]);
+  }, [taskToEdit, form, isOpen, type]);
   
   const handleFormSubmit = (data: TaskFormValues) => {
-    const [hours, minutes] = data.deadlineTime.split(':').map(Number);
-    const combinedDeadline = new Date(data.deadlineDate);
-    combinedDeadline.setHours(hours, minutes, 0, 0);
+    let combinedDeadline: Date | undefined = undefined;
 
+    if (type === 'todo' && data.deadlineDate && data.deadlineTime) {
+        const [hours, minutes] = data.deadlineTime.split(':').map(Number);
+        combinedDeadline = new Date(data.deadlineDate);
+        combinedDeadline.setHours(hours, minutes, 0, 0);
+    }
+    
     onSubmit({
       title: data.title,
       deadline: combinedDeadline,
+      type,
     });
   };
+
+  const isTodo = type === 'todo';
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-[425px] bg-card border-primary/20">
         <DialogHeader>
           <DialogTitle className="text-primary drop-shadow-[0_0_4px_hsl(var(--primary))]">
-            {taskToEdit ? 'Edit Task' : 'Add New Task'}
+            {taskToEdit 
+                ? `Edit ${isTodo ? 'Task' : 'Focus Timer'}`
+                : `Add New ${isTodo ? 'Task' : 'Focus Timer'}`
+            }
           </DialogTitle>
           <DialogDescription>
-            {taskToEdit ? 'Update the details of your task.' : 'What mission will you conquer next?'}
+            {taskToEdit 
+                ? 'Update the details of your activity.' 
+                : isTodo ? 'What mission will you conquer next?' : 'What will you focus on?'
+            }
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -98,71 +128,73 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Task Title</FormLabel>
+                  <FormLabel>Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Conquer the final boss" {...field} />
+                    <Input placeholder={isTodo ? "e.g., Conquer the final boss" : "e.g., Deep work session"} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="flex gap-4">
-                <FormField
-                control={form.control}
-                name="deadlineDate"
-                render={({ field }) => (
-                    <FormItem className="flex flex-col flex-1">
-                    <FormLabel>Deadline Date</FormLabel>
-                    <Popover>
-                        <PopoverTrigger asChild>
+            {isTodo && (
+                <div className="flex gap-4">
+                    <FormField
+                    control={form.control}
+                    name="deadlineDate"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col flex-1">
+                        <FormLabel>Deadline Date</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={"outline"}
+                                className={cn(
+                                    "w-full pl-3 text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                )}
+                                >
+                                {field.value ? (
+                                    format(field.value, "PPP")
+                                ) : (
+                                    <span>Pick a date</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                                initialFocus
+                            />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="deadlineTime"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col w-28">
+                        <FormLabel>Time</FormLabel>
                         <FormControl>
-                            <Button
-                            variant={"outline"}
-                            className={cn(
-                                "w-full pl-3 text-left font-normal",
-                                !field.value && "text-muted-foreground"
-                            )}
-                            >
-                            {field.value ? (
-                                format(field.value, "PPP")
-                            ) : (
-                                <span>Pick a date</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
+                            <Input type="time" {...field} />
                         </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
-                            initialFocus
-                        />
-                        </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="deadlineTime"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col w-28">
-                      <FormLabel>Time</FormLabel>
-                      <FormControl>
-                        <Input type="time" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-            </div>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+            )}
              <DialogFooter className="pt-4">
               <Button type="submit" className="w-full shadow-lg shadow-primary/30">
-                {taskToEdit ? 'Save Changes' : 'Add Task'}
+                {taskToEdit ? 'Save Changes' : (isTodo ? 'Add Task' : 'Start Timer')}
               </Button>
             </DialogFooter>
           </form>
