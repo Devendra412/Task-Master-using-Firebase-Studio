@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { CalendarIcon } from 'lucide-react';
-import { format, endOfDay } from 'date-fns';
+import { format } from 'date-fns';
 
 import {
   Dialog,
@@ -33,9 +33,10 @@ interface TaskDialogProps {
 const taskFormSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters long."),
   timeToComplete: z.coerce.number().int().positive("Time must be a positive number."),
-  deadline: z.date({
-    required_error: "A deadline is required.",
+  deadlineDate: z.date({
+    required_error: "A deadline date is required.",
   }),
+  deadlineTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Please enter a valid time in HH:mm format."),
 });
 
 type TaskFormValues = z.infer<typeof taskFormSchema>;
@@ -46,29 +47,40 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
     defaultValues: {
       title: '',
       timeToComplete: 30,
+      deadlineTime: '23:59',
     }
   });
 
   useEffect(() => {
     if (taskToEdit) {
+      const deadline = new Date(taskToEdit.deadline);
       form.reset({
         title: taskToEdit.title,
         timeToComplete: taskToEdit.timeToComplete,
-        deadline: new Date(taskToEdit.deadline),
+        deadlineDate: deadline,
+        deadlineTime: format(deadline, "HH:mm"),
       });
     } else {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
       form.reset({
         title: '',
         timeToComplete: 30,
-        deadline: undefined,
+        deadlineDate: tomorrow,
+        deadlineTime: '23:59',
       });
     }
   }, [taskToEdit, form, isOpen]);
   
   const handleFormSubmit = (data: TaskFormValues) => {
+    const [hours, minutes] = data.deadlineTime.split(':').map(Number);
+    const combinedDeadline = new Date(data.deadlineDate);
+    combinedDeadline.setHours(hours, minutes, 0, 0);
+
     onSubmit({
-      ...data,
-      deadline: endOfDay(data.deadline),
+      title: data.title,
+      timeToComplete: data.timeToComplete,
+      deadline: combinedDeadline,
     });
   };
 
@@ -111,45 +123,60 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
                 </FormItem>
               )}
             />
-             <FormField
-              control={form.control}
-              name="deadline"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Deadline</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
+            <div className="flex gap-4">
+                <FormField
+                control={form.control}
+                name="deadlineDate"
+                render={({ field }) => (
+                    <FormItem className="flex flex-col flex-1">
+                    <FormLabel>Deadline Date</FormLabel>
+                    <Popover>
+                        <PopoverTrigger asChild>
+                        <FormControl>
+                            <Button
+                            variant={"outline"}
+                            className={cn(
+                                "w-full pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                            )}
+                            >
+                            {field.value ? (
+                                format(field.value, "PPP")
+                            ) : (
+                                <span>Pick a date</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                        </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
+                            initialFocus
+                        />
+                        </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="deadlineTime"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col w-28">
+                      <FormLabel>Time</FormLabel>
                       <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "w-full pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP")
-                          ) : (
-                            <span>Pick a date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
+                        <Input type="time" {...field} />
                       </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+            </div>
              <DialogFooter className="pt-4">
               <Button type="submit" className="w-full shadow-lg shadow-primary/30">
                 {taskToEdit ? 'Save Changes' : 'Add Task'}
