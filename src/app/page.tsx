@@ -274,7 +274,7 @@ export default function Home() {
 
           {(completedTasks.length > 0) && (
             <div className="mt-12">
-              <h2 className="text-2xl font-bold tracking-tight text-green-500/80 mb-6">
+              <h2 className="text-2xl font-bold tracking-tight text-primary mb-6">
                 Completed
               </h2>
               <div className="grid gap-4">
@@ -293,7 +293,7 @@ export default function Home() {
 
            {(completedFocusTasks.length > 0) && (
             <div className="mt-12">
-              <h2 className="text-2xl font-bold tracking-tight text-green-500/80 mb-6">
+              <h2 className="text-2xl font-bold tracking-tight text-accent mb-6">
                 Completed Focus Sessions
               </h2>
               <div className="grid gap-4">
@@ -311,7 +311,7 @@ export default function Home() {
 
           {failedTasks.length > 0 && (
             <div className="mt-12">
-              <h2 className="text-2xl font-bold tracking-tight text-destructive/80 mb-6">
+              <h2 className="text-2xl font-bold tracking-tight text-destructive mb-6">
                 Failed
               </h2>
               <div className="grid gap-4">
@@ -355,3 +355,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

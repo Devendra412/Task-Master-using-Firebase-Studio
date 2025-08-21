@@ -32,8 +32,8 @@ const TimeElapsed = ({ from, isRunning }: { from: Date, isRunning: boolean }) =>
         updateElapsed();
         interval = setInterval(updateElapsed, 1000); 
       } else {
-        // Calculate final elapsed time
-        const finalElapsed = formatDistanceToNowStrict(new Date(), {unit: 'minute'});
+        const diff = new Date().getTime() - from.getTime();
+        const finalElapsed = formatDistanceToNowStrict(new Date(new Date().getTime() - diff));
         setElapsed(`Completed in about ${finalElapsed}`);
       }
   
@@ -51,12 +51,12 @@ export default function FocusTaskCard({ task, onComplete, onDelete }: FocusTaskC
   
   const cardStatusStyles = {
     inprogress: 'border-accent hover:border-accent/80',
-    completed: 'border-green-500/50',
+    completed: 'border-accent/50',
   };
 
   const StatusIcon = ({ status }: { status: Task['status'] }) => {
     switch(status) {
-      case 'completed': return <Check className="w-5 h-5 text-green-500" />;
+      case 'completed': return <Check className="w-5 h-5 text-accent" />;
       default: return null;
     }
   }
@@ -97,7 +97,7 @@ export default function FocusTaskCard({ task, onComplete, onDelete }: FocusTaskC
              </Button>
            )}
            {!isInProgress && (
-               <div className="flex items-center gap-2 font-medium">
+               <div className="flex items-center gap-2 font-medium text-accent">
                   <StatusIcon status={task.status} />
                   <span>{task.status.charAt(0).toUpperCase() + task.status.slice(1)}</span>
                 </div>
@@ -107,3 +107,5 @@ export default function FocusTaskCard({ task, onComplete, onDelete }: FocusTaskC
     </TooltipProvider>
   );
 }
+
+    

@@ -59,13 +59,13 @@ export default function TaskCard({ task, onComplete, onDelete, onEdit }: TaskCar
   
   const cardStatusStyles = {
     pending: 'border-primary hover:border-primary/80',
-    completed: 'border-green-500/50',
+    completed: 'border-primary/50',
     failed: 'border-destructive/50',
   };
 
   const StatusIcon = ({ status }: { status: Task['status'] }) => {
     switch(status) {
-      case 'completed': return <Check className="w-5 h-5 text-green-500" />;
+      case 'completed': return <Check className="w-5 h-5 text-primary" />;
       case 'failed': return <X className="w-5 h-5 text-destructive" />;
       default: return null;
     }
@@ -136,7 +136,7 @@ export default function TaskCard({ task, onComplete, onDelete, onEdit }: TaskCar
                   <Countdown to={new Date(task.deadline)} />
                 </div>
               ) : (
-                <div className="flex items-center gap-2 font-medium">
+                <div className={cn("flex items-center gap-2 font-medium", task.status === 'completed' && "text-primary", task.status === 'failed' && "text-destructive")}>
                   <StatusIcon status={task.status} />
                   <span>{task.status.charAt(0).toUpperCase() + task.status.slice(1)}</span>
                 </div>
@@ -153,3 +153,5 @@ export default function TaskCard({ task, onComplete, onDelete, onEdit }: TaskCar
     </TooltipProvider>
   );
 }
+
+    
