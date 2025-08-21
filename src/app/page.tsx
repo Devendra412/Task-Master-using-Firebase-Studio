@@ -184,7 +184,8 @@ export default function Home() {
   };
 
   const pendingTasks = tasks.filter(t => t.status === 'pending');
-  const completedTasks = tasks.filter(t => t.status !== 'pending');
+  const completedTasks = tasks.filter(t => t.status === 'completed');
+  const failedTasks = tasks.filter(t => t.status === 'failed');
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col items-center p-4 sm:p-6 lg:p-8 font-sans">
@@ -225,11 +226,30 @@ export default function Home() {
           
           {completedTasks.length > 0 && (
             <div className="mt-12">
-              <h2 className="text-2xl font-bold tracking-tighter text-muted-foreground/80 mb-6">
-                Completed & Failed
+              <h2 className="text-2xl font-bold tracking-tighter text-green-500/80 mb-6">
+                Completed
               </h2>
               <div className="grid gap-4">
               {completedTasks.map(task => (
+                <TaskCard 
+                  key={task.id} 
+                  task={task}
+                  onComplete={() => {}}
+                  onDelete={() => handleDeleteTask(task.id)}
+                  onEdit={() => handleOpenDialog(task)}
+                />
+              ))}
+              </div>
+            </div>
+          )}
+
+          {failedTasks.length > 0 && (
+            <div className="mt-12">
+              <h2 className="text-2xl font-bold tracking-tighter text-destructive/80 mb-6">
+                Failed
+              </h2>
+              <div className="grid gap-4">
+              {failedTasks.map(task => (
                 <TaskCard 
                   key={task.id} 
                   task={task}
