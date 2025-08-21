@@ -103,10 +103,6 @@ export default function TaskCard({ task, onComplete, onDelete, onEdit }: TaskCar
                 <Calendar className="w-4 h-4" />
                 <span>{new Date(task.deadline).toLocaleDateString()} at {new Date(task.deadline).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4" />
-                  <span>{task.timeToComplete} min task</span>
-              </div>
           </div>
         </CardContent>
         <CardFooter className="bg-muted/30 px-6 py-3 flex items-center justify-between">

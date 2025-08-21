@@ -32,7 +32,6 @@ interface TaskDialogProps {
 
 const taskFormSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters long."),
-  timeToComplete: z.coerce.number().int().positive("Time must be a positive number."),
   deadlineDate: z.date({
     required_error: "A deadline date is required.",
   }),
@@ -46,7 +45,6 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
     resolver: zodResolver(taskFormSchema),
     defaultValues: {
       title: '',
-      timeToComplete: 30,
       deadlineTime: '23:59',
     }
   });
@@ -56,16 +54,15 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
       const deadline = new Date(taskToEdit.deadline);
       form.reset({
         title: taskToEdit.title,
-        timeToComplete: taskToEdit.timeToComplete,
         deadlineDate: deadline,
         deadlineTime: format(deadline, "HH:mm"),
       });
     } else {
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(23, 59, 59, 999);
       form.reset({
         title: '',
-        timeToComplete: 30,
         deadlineDate: tomorrow,
         deadlineTime: '23:59',
       });
@@ -79,7 +76,6 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
 
     onSubmit({
       title: data.title,
-      timeToComplete: data.timeToComplete,
       deadline: combinedDeadline,
     });
   };
@@ -105,19 +101,6 @@ export default function TaskDialog({ isOpen, setIsOpen, onSubmit, taskToEdit }: 
                   <FormLabel>Task Title</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g., Conquer the final boss" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="timeToComplete"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Time to Complete (minutes)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="e.g., 60" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
