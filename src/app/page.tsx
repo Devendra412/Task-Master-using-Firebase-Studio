@@ -1,3 +1,211 @@
+"use client";
+
+import { useState, useEffect, useCallback } from 'react';
+import { PlusCircle } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from "@/hooks/use-toast"
+
+import PinballHeader from '@/components/pinball-header';
+import TaskCard from '@/components/task-card';
+import TaskDialog from '@/components/task-dialog';
+import type { Task } from '@/lib/types';
+import { getMotivationalQuote } from '@/ai/flows/motivational-quotes';
+
+
+const XP_PER_TASK = 25;
+const XP_TO_LEVEL_UP = 100;
+
 export default function Home() {
-  return <></>;
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [userXp, setUserXp] = useState(0);
+  const [rivalXp, setRivalXp] = useState(0);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+
+  const { toast } = useToast();
+
+  const showMotivationalQuote = useCallback(async (taskCompleted: boolean, rivalAiPoints: number) => {
+    try {
+      const { quote } = await getMotivationalQuote({ taskCompleted, rivalAiPoints });
+      toast({
+        title: taskCompleted ? "Way to go!" : "Rival AI scores!",
+        description: quote,
+        duration: 5000,
+      });
+    } catch (error) {
+      console.error("Failed to get motivational quote:", error);
+    }
+  }, [toast]);
+
+  // Load state from localStorage
+  useEffect(() => {
+    try {
+      const savedTasks = localStorage.getItem('pinballTasks');
+      const savedUserXp = localStorage.getItem('pinballUserXp');
+      const savedRivalXp = localStorage.getItem('pinballRivalXp');
+
+      if (savedTasks) {
+        const parsedTasks = JSON.parse(savedTasks).map((task: any) => ({
+          ...task,
+          deadline: new Date(task.deadline),
+          createdAt: new Date(task.createdAt),
+        }));
+        setTasks(parsedTasks);
+      }
+      if (savedUserXp) {
+        setUserXp(JSON.parse(savedUserXp));
+      }
+      if (savedRivalXp) {
+        setRivalXp(JSON.parse(savedRivalXp));
+      }
+    } catch (error) {
+      console.error("Failed to load from localStorage", error);
+    }
+  }, []);
+
+  // Save state to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('pinballTasks', JSON.stringify(tasks));
+      localStorage.setItem('pinballUserXp', JSON.stringify(userXp));
+      localStorage.setItem('pinballRivalXp', JSON.stringify(rivalXp));
+    } catch (error) {
+      console.error("Failed to save to localStorage", error);
+    }
+  }, [tasks, userXp, rivalXp]);
+  
+  const handleFailTask = useCallback((taskId: string) => {
+    setTasks(prevTasks =>
+      prevTasks.map(t =>
+        t.id === taskId ? { ...t, status: 'failed' } : t
+      )
+    );
+    const newRivalXp = rivalXp + XP_PER_TASK;
+    setRivalXp(newRivalXp);
+    showMotivationalQuote(false, newRivalXp);
+  }, [rivalXp, showMotivationalQuote]);
+
+  // Check for failed tasks
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date();
+      tasks.forEach(task => {
+        if (task.status === 'pending' && now > task.deadline) {
+          handleFailTask(task.id);
+        }
+      });
+    }, 1000); // Check every second
+
+    return () => clearInterval(interval);
+  }, [tasks, handleFailTask]);
+
+  const handleOpenDialog = (task: Task | null = null) => {
+    setEditingTask(task);
+    setIsDialogOpen(true);
+  };
+
+  const handleTaskSubmit = (data: Omit<Task, 'id' | 'createdAt' | 'status'>) => {
+    if (editingTask) {
+      // Update task
+      setTasks(tasks.map(t => t.id === editingTask.id ? { ...editingTask, ...data } : t));
+    } else {
+      // Add new task
+      const newTask: Task = {
+        ...data,
+        id: crypto.randomUUID(),
+        createdAt: new Date(),
+        status: 'pending',
+      };
+      setTasks([newTask, ...tasks]);
+    }
+    setIsDialogOpen(false);
+    setEditingTask(null);
+  };
+
+  const handleCompleteTask = (taskId: string) => {
+    const task = tasks.find(t => t.id === taskId);
+    if (!task || task.status !== 'pending') return;
+
+    setTasks(tasks.map(t => t.id === taskId ? { ...t, status: 'completed' } : t));
+    const newUserXp = userXp + XP_PER_TASK;
+    setUserXp(newUserXp);
+    showMotivationalQuote(true, rivalXp);
+  };
+
+  const handleDeleteTask = (taskId: string) => {
+    setTasks(tasks.filter(t => t.id !== taskId));
+  };
+
+  const pendingTasks = tasks.filter(t => t.status === 'pending');
+  const completedTasks = tasks.filter(t => t.status !== 'pending');
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center p-4 sm:p-6 lg:p-8 font-sans">
+      <div className="w-full max-w-4xl mx-auto">
+        <PinballHeader userXp={userXp} rivalXp={rivalXp} xpToLevelUp={XP_TO_LEVEL_UP} />
+        
+        <main className="mt-8">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-3xl font-bold tracking-tighter text-primary-foreground drop-shadow-[0_0_8px_hsl(var(--primary))]">
+              Active Tasks
+            </h2>
+            <Button onClick={() => handleOpenDialog()} className="shadow-lg shadow-primary/30 transition-transform transform hover:scale-105">
+              <PlusCircle className="mr-2 h-5 w-5" />
+              New Task
+            </Button>
+          </div>
+
+          <div className="grid gap-6">
+            {pendingTasks.length > 0 ? (
+              pendingTasks.map(task => (
+                <TaskCard 
+                  key={task.id} 
+                  task={task}
+                  onComplete={() => handleCompleteTask(task.id)}
+                  onDelete={() => handleDeleteTask(task.id)}
+                  onEdit={() => handleOpenDialog(task)}
+                />
+              ))
+            ) : (
+              <Card className="bg-card/80 backdrop-blur-sm border-dashed border-2 border-muted-foreground/30">
+                <CardContent className="p-10 flex flex-col items-center justify-center text-center">
+                  <p className="text-muted-foreground font-medium text-lg">No active tasks.</p>
+                  <p className="text-muted-foreground/70 mt-1">Click "New Task" to get started!</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+          
+          {completedTasks.length > 0 && (
+            <div className="mt-12">
+              <h2 className="text-2xl font-bold tracking-tighter text-muted-foreground/80 mb-6">
+                Completed & Failed
+              </h2>
+              <div className="grid gap-4">
+              {completedTasks.map(task => (
+                <TaskCard 
+                  key={task.id} 
+                  task={task}
+                  onComplete={() => {}}
+                  onDelete={() => handleDeleteTask(task.id)}
+                  onEdit={() => handleOpenDialog(task)}
+                />
+              ))}
+              </div>
+            </div>
+          )}
+
+        </main>
+      </div>
+
+      <TaskDialog
+        isOpen={isDialogOpen}
+        setIsOpen={setIsDialogOpen}
+        onSubmit={handleTaskSubmit}
+        taskToEdit={editingTask}
+      />
+    </div>
+  );
 }
