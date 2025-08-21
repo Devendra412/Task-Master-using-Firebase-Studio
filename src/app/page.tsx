@@ -16,7 +16,7 @@ import { getMotivationalQuote } from '@/ai/flows/motivational-quotes';
 
 const XP_PER_TASK = 25;
 const XP_TO_LEVEL_UP = 100;
-const RIVAL_XP_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const RIVAL_XP_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
 const RIVAL_XP_PER_INTERVAL = 10;
 
 
@@ -129,9 +129,17 @@ export default function Home() {
         showMotivationalQuote(false, newRivalXp);
       } else {
         const timeLeftMs = nextRivalPointTime - now;
-        const minutes = Math.floor(timeLeftMs / 60000);
-        const seconds = Math.floor((timeLeftMs % 60000) / 1000);
-        setRivalTimeLeft(`${minutes}m ${seconds.toString().padStart(2, '0')}s`);
+        const hours = Math.floor(timeLeftMs / (1000 * 60 * 60));
+        const minutes = Math.floor((timeLeftMs % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeLeftMs % (1000 * 60)) / 1000);
+        
+        let timeLeftString = '';
+        if (hours > 0) {
+          timeLeftString += `${hours}h `;
+        }
+        timeLeftString += `${minutes}m ${seconds.toString().padStart(2, '0')}s`;
+
+        setRivalTimeLeft(timeLeftString);
       }
     }, 1000);
 
@@ -239,10 +247,10 @@ export default function Home() {
 
        <footer className="w-full max-w-4xl mx-auto mt-12">
         <Card className="bg-card/50 backdrop-blur-sm border-destructive/20 shadow-lg shadow-destructive/10">
-          <CardContent className="p-3 flex items-center justify-center gap-4">
+          <CardContent className="p-3 flex items-center justify-center gap-4 flex-wrap">
             <Bot className="w-6 h-6 text-destructive animate-pulse" />
             <p className="text-sm font-medium text-destructive-foreground">
-              Rival AI gains <span className="font-bold">{RIVAL_XP_PER_INTERVAL} XP</span> in:
+              Hurry Up! Rival AI gains <span className="font-bold">{RIVAL_XP_PER_INTERVAL} XP</span> in:
             </p>
             <p className="text-sm font-mono font-bold text-destructive-foreground bg-destructive/30 px-2 py-1 rounded-md">
               {rivalTimeLeft}
