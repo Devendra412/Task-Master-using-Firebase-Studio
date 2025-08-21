@@ -114,7 +114,10 @@ export default function TaskCard({ task, onComplete, onDelete, onEdit }: TaskCar
               {isPending ? (
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-primary animate-pulse" />
-                  <Countdown to={new Date(task.deadline)} />
+                  <div>
+                    <div>Deadline</div>
+                    <Countdown to={new Date(task.deadline)} />
+                  </div>
                 </div>
               ) : (
                 <div className="flex items-center gap-2 font-medium">
