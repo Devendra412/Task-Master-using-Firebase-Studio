@@ -205,7 +205,7 @@ export default function Home() {
         
         <main className="mt-8">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold tracking-tight">
+            <h2 className="text-3xl font-bold tracking-tight text-primary">
               Active Tasks
             </h2>
             <Button onClick={() => handleOpenDialog(null, 'todo')} className="shadow-lg shadow-primary/30 transition-transform transform hover:scale-105">
@@ -228,7 +228,7 @@ export default function Home() {
             ) : (
               <Card className="bg-card/80 backdrop-blur-sm border-dashed border-2 border-muted-foreground/30 overflow-hidden">
                 <CardContent className="p-10 flex flex-col items-center justify-center text-center relative h-48">
-                  <Image src="https://placehold.co/400x200.png" alt="Pinball Machine" data-ai-hint="pinball machine" width={400} height={200} className="absolute inset-0 w-full h-full object-cover opacity-5" />
+                  <Image src="https://placehold.co/400x200.png" alt="Pinball Machine" data-ai-hint="pinball machine" width={400} height={200} className="absolute inset-0 w-full h-full object-cover opacity-10" />
                   <div className="relative z-10">
                     <p className="text-muted-foreground font-medium text-lg">No active tasks.</p>
                     <p className="text-muted-foreground/70 mt-1">Click "New Task" to get started!</p>
@@ -240,7 +240,7 @@ export default function Home() {
           
            <div className="mt-12">
             <div className="flex justify-between items-center mb-6">
-                <h2 className="text-3xl font-bold tracking-tight">
+                <h2 className="text-3xl font-bold tracking-tight text-accent">
                   Focus Timers
                 </h2>
                 <Button onClick={() => handleOpenDialog(null, 'focus')} variant="outline" className="shadow-lg shadow-accent/20 transition-transform transform hover:scale-105 border-accent text-accent hover:bg-accent/10">
@@ -261,7 +261,7 @@ export default function Home() {
               ) : (
                 <Card className="bg-card/80 backdrop-blur-sm border-dashed border-2 border-muted-foreground/30 overflow-hidden">
                 <CardContent className="p-10 flex flex-col items-center justify-center text-center relative h-48">
-                  <Image src="https://placehold.co/400x200.png" alt="Pinball Flipper" data-ai-hint="pinball flipper" width={400} height={200} className="absolute inset-0 w-full h-full object-cover opacity-5" />
+                  <Image src="https://placehold.co/400x200.png" alt="Pinball Flipper" data-ai-hint="pinball flipper" width={400} height={200} className="absolute inset-0 w-full h-full object-cover opacity-10" />
                   <div className="relative z-10">
                     <p className="text-muted-foreground font-medium text-lg">No active focus timers.</p>
                     <p className="text-muted-foreground/70 mt-1">Click "New Focus Timer" to start tracking your time!</p>
@@ -355,5 +355,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
