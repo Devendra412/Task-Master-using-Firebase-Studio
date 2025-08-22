@@ -1,5 +1,3 @@
-# Firebase Studio
+Task Master is a web based application for managing day to day tasks. I have added it a theme of the OG PinBall. It also has some game like features like gaining XPs when you complete a task within your specified time. You compete with Rival AI who gains certain XPs every hour you take to complete your task. 
 
-This is a NextJS starter in Firebase Studio.
-
-To get started, take a look at src/app/page.tsx.
+I have used FireBase Studio entirely to create this application. It has used 
